@@ -8,15 +8,16 @@ import json
 import logging
 import argparse
 from pathlib import Path
+from rich.logging import RichHandler
 
-# --- 1. Setup robust logging ---
-# Using logging is more professional than print() for tracking script execution.
+# --- 1. Setup pretty logging with Rich ---
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
-    datefmt='%Y-%m-%d %H:%M:%S'
+    level="INFO",
+    format="%(message)s",
+    datefmt="[%X]",
+    handlers=[RichHandler(rich_tracebacks=True)]
 )
-
+log = logging.getLogger("rich")
 
 def load_config(config_path: Path) -> dict:
     """Loads configuration from a JSON file."""
@@ -24,11 +25,11 @@ def load_config(config_path: Path) -> dict:
         with open(config_path, 'r', encoding='utf-8') as f:
             return json.load(f)
     except FileNotFoundError:
-        logging.error(
+        log.error(
             f"Configuration file not found at '{config_path}'. Please create it.")
         exit(1)
     except json.JSONDecodeError:
-        logging.error(
+        log.error(
             f"Invalid JSON format in '{config_path}'. Please check the syntax.")
         exit(1)
 
@@ -57,11 +58,11 @@ def get_country_for_lang(lang_code: str, lang_map: dict) -> str:
 def scrape_reviews_for_app(app_id: str, languages: list[str], lang_map: dict) -> list[dict]:
     """Scrapes reviews for a single app across all specified languages."""
     all_reviews = []
-    logging.info(f">>>>>> Starting process for app: {app_id} <<<<<<")
+    log.info(f">>>>>> Starting process for app: {app_id} <<<<<<")
 
     for i, lang_code in enumerate(languages):
         country_code = get_country_for_lang(lang_code, lang_map)
-        logging.info(
+        log.info(
             f"--- ({i+1}/{len(languages)}) Scraping for language: '{lang_code}' (using country: '{country_code}') ---")
 
         # Use a small, random delay to be polite to the server
@@ -77,7 +78,7 @@ def scrape_reviews_for_app(app_id: str, languages: list[str], lang_map: dict) ->
             )
 
             if not result:
-                logging.warning(
+                log.warning(
                     f"  -> No reviews found for language '{lang_code}'.")
                 continue
 
@@ -87,14 +88,14 @@ def scrape_reviews_for_app(app_id: str, languages: list[str], lang_map: dict) ->
                 review['country'] = country_code
 
             all_reviews.extend(result)
-            logging.info(
+            log.info(
                 f"  -> Successfully fetched {len(result)} reviews for '{lang_code}'.")
 
         except Exception as e:
-            logging.error(
+            log.error(
                 f"  -> An error occurred while scraping for '{lang_code}': {e}", exc_info=False)
 
-    logging.info(
+    log.info(
         f">>>>>> Finished scraping for {app_id}. Total raw reviews collected: {len(all_reviews)} <<<<<<")
     return all_reviews
 
@@ -102,7 +103,7 @@ def scrape_reviews_for_app(app_id: str, languages: list[str], lang_map: dict) ->
 def process_and_save_reviews(reviews: list[dict], app_id: str, output_dir: Path):
     """Processes the collected reviews and saves them to a CSV file."""
     if not reviews:
-        logging.warning(
+        log.warning(
             f"No reviews were collected for {app_id}. Skipping file generation.")
         return
 
@@ -113,7 +114,7 @@ def process_and_save_reviews(reviews: list[dict], app_id: str, output_dir: Path)
     df.drop_duplicates(subset=['reviewId'], inplace=True)
     dedup_count = len(df)
     if original_count > dedup_count:
-        logging.info(
+        log.info(
             f"Removed {original_count - dedup_count} duplicate reviews. {dedup_count} unique reviews remain.")
 
     # Define final columns
@@ -144,7 +145,7 @@ def process_and_save_reviews(reviews: list[dict], app_id: str, output_dir: Path)
     output_dir.mkdir(parents=True, exist_ok=True)
     output_file = output_dir / f'{app_id}_reviews.csv'
     df_slim.to_csv(output_file, index=False, encoding='utf-8-sig')
-    logging.info(
+    log.info(
         f"Successfully processed and saved reviews to '{output_file}'")
 
 
@@ -171,11 +172,11 @@ def main():
     lang_map = config.get('country_to_lang_map', {})
 
     if not app_ids:
-        logging.error("No 'app_ids' found in the config file. Exiting.")
+        log.error("No 'app_ids' found in the config file. Exiting.")
         return
 
     unique_languages = get_unique_languages(lang_map)
-    logging.info(
+    log.info(
         f"Starting scraper for {len(app_ids)} app(s) across {len(unique_languages)} language(s).")
 
     for app_id in app_ids:
@@ -183,7 +184,7 @@ def main():
         process_and_save_reviews(reviews, app_id, args.output)
         print("-" * 70)  # Visual separator
 
-    logging.info("All apps have been processed. Script finished.")
+    log.info("All apps have been processed. Script finished.")
 
 
 if __name__ == "__main__":
