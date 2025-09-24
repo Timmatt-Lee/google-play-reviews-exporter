@@ -1,12 +1,6 @@
 {
   "app_ids": [
-    "com.tree.idle.cat.office",
-    "com.maf.catmart",
-    "com.tree.idle.cat.wood",
-    "com.tree.idle.toy.claw.tycoon.simulation",
-    "com.voidpet.dungeon",
-    "com.tree.idle.cat.academy",
-    "com.tree.idle.catsnackbar"
+    "com.percent.aos.cooptd"
   ],
   "country_to_lang_map": {
     "AR": "es",
