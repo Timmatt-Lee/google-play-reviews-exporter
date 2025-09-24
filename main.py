@@ -61,7 +61,7 @@ def scrape_reviews_for_app(app_id: str, languages: list[str], lang_map: dict) ->
         time.sleep(random.uniform(0.5, 1.5))
 
         try:
-            result, _ = reviews_all(
+            result = reviews_all(
                 app_id,
                 lang=lang_code,
                 country=country_code,
