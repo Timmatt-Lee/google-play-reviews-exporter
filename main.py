@@ -110,20 +110,20 @@ def process_and_save_reviews(reviews: list[dict], app_id: str, output_dir: Path)
         if col not in df.columns:
             df[col] = None
     
-    df_slim = df[columns_to_keep]
+    df_slim = df[columns_to_keep].copy()
 
     # Convert to datetime and sort
     df_slim['at'] = pd.to_datetime(df_slim['at'])
-    df_slim.sort_values(by='at', ascending=False, inplace=True)
+    df_slim = df_slim.sort_values(by='at', ascending=False)
     
     # Rename columns to be more descriptive
-    df_slim.rename(columns={
+    df_slim = df_slim.rename(columns={
         'at': 'timestamp',
         'userName': 'user_name',
         'content': 'review_content',
         'score': 'rating',
         'thumbsUpCount': 'thumbs_up_count'
-    }, inplace=True)
+    })
 
     # Save to CSV
     output_dir.mkdir(parents=True, exist_ok=True)
