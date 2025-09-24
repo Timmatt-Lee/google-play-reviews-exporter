@@ -1,0 +1,36 @@
+{
+  "app_ids": [
+    "com.tree.idle.cat.office",
+    "com.maf.catmart",
+    "com.tree.idle.cat.wood",
+    "com.tree.idle.toy.claw.tycoon.simulation",
+    "com.voidpet.dungeon",
+    "com.tree.idle.cat.academy",
+    "com.tree.idle.catsnackbar"
+  ],
+  "country_to_lang_map": {
+    "AR": "es",
+    "AU": "en",
+    "BR": "pt",
+    "CA": ["en", "fr"],
+    "CN": "zh-CN",
+    "DE": "de",
+    "ES": "es",
+    "FR": "fr",
+    "GB": "en",
+    "HK": "zh-HK",
+    "ID": "id",
+    "IN": "en",
+    "IT": "it",
+    "JP": "ja",
+    "KR": "ko",
+    "MX": "es",
+    "MY": "ms",
+    "RU": "ru",
+    "TH": "th",
+    "TR": "tr",
+    "TW": "zh-TW",
+    "US": "en",
+    "VN": "vi"
+  }
+}
